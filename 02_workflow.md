@@ -48,7 +48,7 @@ This is a recommended workflow, especially for people who are on their beginning
 +------------------------------------------------+-------------------------------------------------------------------+----------------------+
 | Question                                       | Hypotheses                                                        | Indicators           |
 +------------------------------------------------+-------------------------------------------------------------------+----------------------+
-| Does the location of a house affect the price? | 1. The closer a house is to the city center, the higher the price| - geolocation        |
+| Does the location of a house affect the price? | 1. The closer a house is to the city center, the higher the price | - geolocation        |
 |                                                +-------------------------------------------------------------------+----------------------+
 |                                                | 2. If a house is located to water, then the price is higher       | - waterfront(yes/no) |
 +------------------------------------------------+-------------------------------------------------------------------+----------------------+
