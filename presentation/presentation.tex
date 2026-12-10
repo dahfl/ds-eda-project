@@ -1,0 +1,234 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+
+\title{Housing EDA}
+\subtitle{Finding a historic home with room for golf, tennis and a pool}
+\date{King County, houses sold 2014/15}
+
+\begin{document}
+
+\maketitle
+
+% ------------------------------------------------------------------
+\section{Introduction}
+
+\begin{frame}{Client: Jacob Phillips (buyer)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Criteria}
+      \begin{itemize}
+        \item Unlimited budget
+        \item 4+ bathrooms \emph{or} a smaller house nearby
+        \item Big lot (tennis court \& pool)
+        \item Golf
+        \item Historic
+        \item No waterfront
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Assumptions}
+      \begin{itemize}
+        \item Historic = 50+ years old
+        \item Big lot = at least 16\,000\,sqft
+        \item Golf = max.\ 10 miles to a course
+        \item Nearby = same zipcode
+        \item Single house: $\geq 3.75$ bathrooms\\
+              (one bathroom may lack a tub)
+        \item Split: main house $\geq 3$ bathrooms + historic small house
+              ($\leq 1000$\,sqft living)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hypotheses}
+  \begin{enumerate}
+    \item The older the house, the fewer bathrooms.
+    \item The older the house, the more likely it has a waterfront.
+    \item The older the house, the bigger the lot.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------
+\section{Data cleaning}
+
+\begin{frame}{Missing values}
+  \centering
+  \includegraphics[height=0.62\textheight]{missing_values.png}
+
+  \small Many gaps in \texttt{waterfront} and \texttt{yr\_renovated}.
+\end{frame}
+
+\begin{frame}{Cleaning steps}
+  \begin{itemize}
+    \item \textbf{Outliers}
+      \begin{itemize}
+        \item 33 bedrooms: fails other criteria, irrelevant
+        \item Renovated in ``20150'': typo, column irrelevant
+        \item 1.6M sqft lot: plausible (outside the city)
+      \end{itemize}
+    \item Dropped \texttt{yr\_renovated} (irrelevant, many gaps and errors)
+    \item Dropped \texttt{price} and sell date (unlimited budget), then removed
+          houses sold more than once
+    \item Missing \texttt{waterfront}: treated as ``might have a waterfront''
+          and excluded. No risk for a high-profile client.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\section{Overview \& hypotheses}
+
+\begin{frame}{Bathroom distribution}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{bathrooms_hist.png}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      Most houses have fewer than 3 bathrooms.
+
+      \vspace{1em}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Bathroom & Contents \\
+        \midrule
+        Full  & toilet, sink, shower, tub \\
+        3/4   & toilet, sink, shower \\
+        1/2   & toilet, sink \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hypothesis results}
+  \begin{enumerate}
+    \item \textbf{Older $\Rightarrow$ fewer bathrooms: true.}\\
+          Historic houses with 3+ bathrooms are relatively rare,
+          which limits the client's options.
+    \item \textbf{Older $\Rightarrow$ more waterfront: false.}\\
+          The waterfront share stays mostly constant (see next slide).
+    \item \textbf{Older $\Rightarrow$ bigger lot: false.}\\
+          Lot sizes grew from the 1900s until the late 1980s, then dropped.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Waterfront share by decade built}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\textwidth]{waterfront_share.png}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \small
+      The 1930s spike comes from fewer houses built overall
+      (possibly the Great Depression), not from more waterfront houses.
+
+      \vspace{0.5em}
+      Caveat: only houses sold in 2014/15, small counts.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\section{Filtering for the client}
+
+\begin{frame}{Filter logic}
+  All candidates: no waterfront, lot $\geq 16\,000$\,sqft, 50+ years old.
+  \vspace{0.5em}
+  \begin{description}[Split house]
+    \item[Single house] $\geq 3.75$ bathrooms
+    \item[Split house] $3 \leq$ bathrooms $< 3.75$, plus a historic small house
+          ($\leq 1000$\,sqft living, $\leq 5000$\,sqft lot) in the same zipcode
+  \end{description}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Union of both: \textbf{68 relevant houses}
+    \item Nearest golf course for each house: haversine distance to
+          38 King County courses
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Overview of relevant houses}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \includegraphics[height=0.8\textheight]{pairplot.png}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      Pairplot of bathrooms, lot size, golf distance and year built,
+      colored by single vs.\ split house.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Relevant houses and golf courses}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{map.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small
+      Houses are colored by distance to the nearest course
+      (dark = close). Red dots are golf courses.
+
+      \vspace{0.5em}
+      Both are concentrated around Seattle and Bellevue.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lot size vs.\ bathrooms}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\textwidth]{lot_vs_bathrooms.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      No house has both a lot over 70\,000\,sqft \emph{and} more than
+      4.25 bathrooms.
+
+      \vspace{0.5em}
+      The client has to choose: very large lot or very many bathrooms.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Distance to the nearest golf course}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\textwidth]{golf_distance_hist.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      Single-house options tend to be closer to a golf course than
+      split-house options.
+
+      \vspace{0.5em}
+      Every candidate is within 10 miles of a course.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\section{Conclusions}
+
+\begin{frame}{Conclusions}
+  \begin{enumerate}
+    \item All 68 houses that meet the other criteria are within 10 miles of a
+          golf course (straight line; beware Mercer Island).
+    \item For a lot over 70\,000\,sqft, look at houses with up to
+          4.25 bathrooms.
+    \item More than 4.25 bathrooms limits the lot to under 70\,000\,sqft.
+    \item Single-house options tend to be closer to golf courses.
+  \end{enumerate}
+\end{frame}
+
+\end{document}
