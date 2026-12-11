@@ -12,7 +12,7 @@
 
 \title{Housing EDA}
 \subtitle{Finding a historic home with room for tennis and a pool, and golf course nearby}
-\date{Based in the King County houses sold 2014/15 data set}
+\date{Based on the King County houses sold 2014/15 data set}
 
 \begin{document}
 
@@ -178,7 +178,7 @@
   \begin{description}[Split house]
     \item[Single house] $\geq 3.75$ bathrooms
     \item[Split house] $3 \leq$ bathrooms $< 3.75$, plus a historic small house
-          ($\leq 1000$\,sqft living space, $\leq 5000$\,sqft lot) in the same zipcode
+          ($\leq 1000$\,sqft living space, $\leq 5000$\,sqft lot, 50+ years old) in the same zipcode
   \end{description}
   \vspace{0.5em}
   \begin{itemize}
@@ -229,7 +229,7 @@
       4.25 bathrooms.
 
       \vspace{0.5em}
-      The client has to choose: very large lot or very many bathrooms.
+      The client could have very many bathrooms or a large estate, but not both.
     \end{column}
   \end{columns}
 \end{frame}
@@ -256,10 +256,10 @@
 \begin{frame}{Conclusions}
   \begin{enumerate}
     \item All 68 houses that meet the other criteria are within 10 miles of a
-          golf course (straight line; beware Mercer Island).
-    \item For a lot over 70\,000\,sqft, look at houses with up to
+          golf course (straight line; beware Mercer Island as bridges are only at the north end).
+    \item For a lot size over 70\,000\,sqft, look at houses with up to
           4.25 bathrooms.
-    \item More than 4.25 bathrooms limits the lot to under 70\,000\,sqft.
+    \item More than 4.25 bathrooms limits the lot size to under 70\,000\,sqft.
     \item Single-house options tend to be closer to golf courses.
   \end{enumerate}
 \end{frame}
