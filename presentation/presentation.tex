@@ -4,12 +4,15 @@
 \usepackage[utf8]{inputenc}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage[english]{babel}
+\usepackage{lmodern}  
 \usepackage{microtype}
 \graphicspath{{figures/}}
 
+
 \title{Housing EDA}
-\subtitle{Finding a historic home with room for golf, tennis and a pool}
-\date{King County, houses sold 2014/15}
+\subtitle{Finding a historic home with room for tennis and a pool, and golf course nearby}
+\date{Based in the King County houses sold 2014/15 data set}
 
 \begin{document}
 
@@ -17,6 +20,14 @@
 
 % ------------------------------------------------------------------
 \section{Introduction}
+
+\begin{frame}{Who we are}
+  \begin{LARGE}
+    \begin{centering}
+      Lennart \& Florian
+    \end{centering}
+  \end{LARGE}
+\end{frame}
 
 \begin{frame}{Client: Jacob Phillips (buyer)}
   \begin{columns}[T]
@@ -41,7 +52,7 @@
         \item Single house: $\geq 3.75$ bathrooms\\
               (one bathroom may lack a tub)
         \item Split: main house $\geq 3$ bathrooms + historic small house
-              ($\leq 1000$\,sqft living)
+              ($\leq 1000$\,sqft living space and $\leq 5000$\,sqft lot)
       \end{itemize}
     \end{column}
   \end{columns}
@@ -55,31 +66,6 @@
   \end{enumerate}
 \end{frame}
 
-% ------------------------------------------------------------------
-\section{Data cleaning}
-
-\begin{frame}{Missing values}
-  \centering
-  \includegraphics[height=0.62\textheight]{missing_values.png}
-
-  \small Many gaps in \texttt{waterfront} and \texttt{yr\_renovated}.
-\end{frame}
-
-\begin{frame}{Cleaning steps}
-  \begin{itemize}
-    \item \textbf{Outliers}
-      \begin{itemize}
-        \item 33 bedrooms: fails other criteria, irrelevant
-        \item Renovated in ``20150'': typo, column irrelevant
-        \item 1.6M sqft lot: plausible (outside the city)
-      \end{itemize}
-    \item Dropped \texttt{yr\_renovated} (irrelevant, many gaps and errors)
-    \item Dropped \texttt{price} and sell date (unlimited budget), then removed
-          houses sold more than once
-    \item Missing \texttt{waterfront}: treated as ``might have a waterfront''
-          and excluded. No risk for a high-profile client.
-  \end{itemize}
-\end{frame}
 
 % ------------------------------------------------------------------
 \section{Overview \& hypotheses}
@@ -119,6 +105,25 @@
   \end{enumerate}
 \end{frame}
 
+\begin{frame}{Number of bathrooms over time}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\textwidth]{bathrooms_hypo.png}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \small
+      The boxes are the 75\% of houses with lowes number of bathrooms.
+
+      \vspace{0.5em}
+      Most houses do not fulfill the client criteria of at least 3 bathrooms.
+    \end{column}
+  \end{columns}
+  
+  \vspace{0.5em}
+  \centering
+  Older $\Rightarrow$ fewer bathrooms: true.
+\end{frame}
+
 \begin{frame}{Waterfront share by decade built}
   \begin{columns}[c]
     \begin{column}{0.64\textwidth}
@@ -131,8 +136,37 @@
 
       \vspace{0.5em}
       Caveat: only houses sold in 2014/15, small counts.
+      
+      \vspace{0.5em}
+      The waterfront share stays mostly constant
     \end{column}
   \end{columns}
+  
+  \vspace{0.5em}
+  \centering
+  Older $\Rightarrow$ more waterfront: false.
+\end{frame}
+
+\begin{frame}{Lot size over time}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\textwidth]{lot_size_hypo.png}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \small
+      The boxes are the 75\% of houses with smallest lots.
+
+      \vspace{0.5em}
+      Most houses do not fulfill the client's spatial  needs.
+      
+      \vspace{0.5em}
+      Lot sizes grew from the 1900s until the late 1980s, then dropped.
+    \end{column}
+  \end{columns}
+  
+  \vspace{0.5em}
+  \centering
+  Older $\Rightarrow$ bigger lot: false.
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -144,29 +178,28 @@
   \begin{description}[Split house]
     \item[Single house] $\geq 3.75$ bathrooms
     \item[Split house] $3 \leq$ bathrooms $< 3.75$, plus a historic small house
-          ($\leq 1000$\,sqft living, $\leq 5000$\,sqft lot) in the same zipcode
+          ($\leq 1000$\,sqft living space, $\leq 5000$\,sqft lot) in the same zipcode
   \end{description}
   \vspace{0.5em}
   \begin{itemize}
-    \item Union of both: \textbf{68 relevant houses}
-    \item Nearest golf course for each house: haversine distance to
-          38 King County courses
+    \item In total \textbf{68 relevant houses}
+    \item Additionally, straight-line distance to nearest golf course is calculated
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Overview of relevant houses}
-  \begin{columns}[c]
-    \begin{column}{0.52\textwidth}
-      \centering
-      \includegraphics[height=0.8\textheight]{pairplot.png}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \small
-      Pairplot of bathrooms, lot size, golf distance and year built,
-      colored by single vs.\ split house.
-    \end{column}
-  \end{columns}
-\end{frame}
+%\begin{frame}{Overview of relevant houses}
+%  \begin{columns}[c]
+%    \begin{column}{0.52\textwidth}
+%      \centering
+%      \includegraphics[height=0.8\textheight]{pairplot.png}
+%    \end{column}
+%    \begin{column}{0.46\textwidth}
+%      \small
+%      Pairplot of bathrooms, lot size, golf distance and year built,
+%      colored by single vs.\ split house.
+%    \end{column}
+%  \end{columns}
+%\end{frame}
 
 \begin{frame}{Relevant houses and golf courses}
   \begin{columns}[c]
@@ -177,7 +210,7 @@
     \begin{column}{0.32\textwidth}
       \small
       Houses are colored by distance to the nearest course
-      (dark = close). Red dots are golf courses.
+      (yellow = close). Red dots are golf courses.
 
       \vspace{0.5em}
       Both are concentrated around Seattle and Bellevue.
